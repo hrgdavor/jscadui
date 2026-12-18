@@ -16,7 +16,7 @@ import { toDate3mf } from './toDate3mf.js'
 
 /**
  * @param {Header} header 
- * @param {import('../xml-schema-3mf.js').Xml3mfResource[]} resources
+ * @param {import('../xml-schema-3mf.js').Xml3mfResources} resources
  * @param {import('../xml-schema-3mf.js').Xml3mfBuild} build
  * @returns {import('../xml-schema-3mf.js').Xml3mfModel}
  */
@@ -34,13 +34,13 @@ export const genModel = (header, resources, build) => {
     build,
   }
 
-  if (header.title !== undefined) result.metadata.push({ '@_name': 'Title', '#text': header.title })
-  if (header.author !== undefined) result.metadata.push({ '@_name': 'Designer', '#text': header.author })
-  if (header.description !== undefined) result.metadata.push({ '@_name': 'Description', '#text': header.description })
-  if (header.copyright !== undefined) result.metadata.push({ '@_name': 'Copyright', '#text': header.copyright })
-  if (header.license !== undefined) result.metadata.push({ '@_name': 'LicenseTerms', '#text': header.license })
-  if (header.rating !== undefined) result.metadata.push({ '@_name': 'Rating', '#text': header.rating })
-  if (header.application !== undefined) result.metadata.push({ '@_name': 'Application', '#text': header.application })
+  if (header.title != null) result.metadata.push({ '@_name': 'Title', '#text': header.title })
+  if (header.author != null) result.metadata.push({ '@_name': 'Designer', '#text': header.author })
+  if (header.description != null) result.metadata.push({ '@_name': 'Description', '#text': header.description })
+  if (header.copyright != null) result.metadata.push({ '@_name': 'Copyright', '#text': header.copyright })
+  if (header.license != null) result.metadata.push({ '@_name': 'LicenseTerms', '#text': header.license })
+  if (header.rating != null) result.metadata.push({ '@_name': 'Rating', '#text': header.rating })
+  if (header.application != null) result.metadata.push({ '@_name': 'Application', '#text': header.application })
   result.metadata.push({ '@_name': 'CreationDate', '#text': toDate3mf(header.creationDate ?? new Date()) })
   result.metadata.push({ '@_name': 'ModificationDate', '#text': toDate3mf(header.modificationDate ?? new Date()) })
 

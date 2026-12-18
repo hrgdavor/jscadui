@@ -12,12 +12,12 @@ export interface Xml3mfModel {
     '@_xmlns': 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
     '@_xmlns:slic3rpe': 'http://schemas.slic3r.org/3mf/2017/06'
     metadata: { '@_name': string, '#text': string }[]
-    resources: Xml3mfResource[]
+    resources: Xml3mfResources
     build: Xml3mfBuild
 }
 
-export interface Xml3mfResource {
-    object: Xml3mfMeshObject | Xml3mfComponentObject
+export interface Xml3mfResources {
+    object: Array<Xml3mfMeshObject | Xml3mfComponentObject>
 }
 
 interface Xml3mfObjectBase {

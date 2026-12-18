@@ -50,16 +50,15 @@ export function to3dmodel({ meshes = [], components = [], items = [], precision 
     '?xml': { '@_version': '1.0', '@_encoding': 'UTF-8' },
     model: genModel(
       header ?? {},
-      [
-        //Mesh objects
-        ...meshes.map(({ id, vertices, indices, name }) => ({
-          object: genObjectWithMesh(id, vertices, indices, precision, name)
-        })),
-        //Component objects
-        ...components.map(({ id, children, name }) => ({
-          object: genObjectWithComponents(id, children, name)
-        })),
-      ],
+      // all objects go in a single <resources> element, the 3MF schema allows only one
+      {
+        object: [
+          //Mesh objects
+          ...meshes.map(({ id, vertices, indices, name }) => genObjectWithMesh(id, vertices, indices, precision, name)),
+          //Component objects
+          ...components.map(({ id, children, name }) => genObjectWithComponents(id, children, name)),
+        ],
+      },
       { item: items.map(v => genItem(v.objectID, v.transform)) },
     )
   }
@@ -67,7 +66,9 @@ export function to3dmodel({ meshes = [], components = [], items = [], precision 
   const builder = new XMLBuilder({
     ignoreAttributes: false,
     format: true,
-    suppressEmptyNode: true
+    suppressEmptyNode: true,
+    // otherwise an attribute with the value "true" is written without a value, which is not valid XML
+    suppressBooleanAttributes: false,
   })
 
   return builder.build(data)

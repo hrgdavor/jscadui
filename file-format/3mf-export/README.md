@@ -24,6 +24,47 @@ File names
 - `/Metadata/thumbnail.png` - you must use this exact path to store the optional thumbnail
 
 
+# large models
+
+`to3dmodel` returns the whole model XML as one string, which for big meshes is many times larger than the
+compressed 3mf. `to3dmodelChunks` generates the same XML a piece at a time (about 64K characters per chunk),
+so it can be compressed as it is produced:
+
+```js
+import { Zip, ZipDeflate } from 'fflate'
+import { fileForContentTypes, FileForRelThumbnail, to3dmodelChunks } from '@jscadui/3mf-export'
+
+const parts = []
+const zip = new Zip((err, data, final) => {
+  if (err) throw err
+  parts.push(data)
+  if (final) save(new Blob(parts, { type: 'model/3mf' })) // save() is yours, e.g. a download link
+})
+const encoder = new TextEncoder()
+// set mtime on every file: otherwise fflate reads the clock separately for the local and central zip headers,
+// and strict readers (lib3mf) reject the file when they differ, which happens when compressing takes a while
+const mtime = new Date()
+
+const modelFile = new ZipDeflate('3D/3dmodel.model')
+modelFile.mtime = mtime
+zip.add(modelFile)
+for (const chunk of to3dmodelChunks({ meshes, components, items, header })) modelFile.push(encoder.encode(chunk))
+modelFile.push(new Uint8Array(0), true)
+
+const rels = new FileForRelThumbnail()
+rels.add3dModel('3D/3dmodel.model')
+for (const { name, content } of [fileForContentTypes, rels]) {
+  const file = new ZipDeflate(name)
+  file.mtime = mtime
+  zip.add(file)
+  file.push(encoder.encode(content), true)
+}
+zip.end()
+```
+
+`encoder.encode` allocates a new array for every chunk. To save a bit more memory, encode into one reused buffer
+with `encoder.encodeInto` (fflate copies the data it is given).
+
 # sample code to generate 3mf
 
 Checkout the code from github and run `npm install` then `node testGen.js`.

@@ -3,13 +3,11 @@
 // but then tree shaking is not working correctly. Therefore this hack is required.
 import XMLBuilder from 'fast-xml-parser/src/xmlbuilder/json2xml.js'
 
-import { genItem } from './src/makeItem.js'
-import { genModel } from './src/pushHeader.js'
-import { genObjectWithComponents } from './src/pushObjectComponent.js'
-import { genObjectWithMesh } from './src/pushObjectMesh.js'
 import { fileForContentTypes } from './src/staticFiles.js'
+import { to3dmodelChunks } from './src/to3dmodelChunks.js'
 
 export * from './src/staticFiles.js'
+export { to3dmodelChunks }
 
 /**
  * @typedef Mesh3MF
@@ -41,36 +39,14 @@ export * from './src/staticFiles.js'
  */
 
 /**
+ * Generate the 3D model XML as one string.
+ *
+ * For large meshes prefer {@link to3dmodelChunks}, which produces the same XML without holding all of it in memory.
  * @param {To3MF} options
  * @returns {string}
  */
-export function to3dmodel({ meshes = [], components = [], items = [], precision = 17, header }) {
-  /** @type {import('./xml-schema-3mf.js').Xml3mf} */
-  const data = {
-    '?xml': { '@_version': '1.0', '@_encoding': 'UTF-8' },
-    model: genModel(
-      header ?? {},
-      [
-        //Mesh objects
-        ...meshes.map(({ id, vertices, indices, name }) => ({
-          object: genObjectWithMesh(id, vertices, indices, precision, name)
-        })),
-        //Component objects
-        ...components.map(({ id, children, name }) => ({
-          object: genObjectWithComponents(id, children, name)
-        })),
-      ],
-      { item: items.map(v => genItem(v.objectID, v.transform)) },
-    )
-  }
-
-  const builder = new XMLBuilder({
-    ignoreAttributes: false,
-    format: true,
-    suppressEmptyNode: true
-  })
-
-  return builder.build(data)
+export function to3dmodel(options) {
+  return Array.from(to3dmodelChunks(options)).join('')
 }
 
 /**
